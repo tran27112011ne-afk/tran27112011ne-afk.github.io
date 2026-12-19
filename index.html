@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kho Nhân Vật — Thượng Quang</title>
+<style>
+:root {
+  --bg-overlay: rgba(8, 11, 20, 0.72);
+  --card-bg: rgba(18, 22, 36, 0.82);
+  --card-hover: rgba(28, 35, 56, 0.94);
+  --border: rgba(255, 255, 255, 0.14);
+  --text: #f5f7ff;
+  --muted: #b8c2dc;
+  --accent: #38bdf8;
+  --accent-2: #a78bfa;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --radius: 16px;
+  --blur: blur(14px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background-color: #090d16;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.24), transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.24), transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(244, 114, 182, 0.16), transparent 42%),
+    linear-gradient(145deg, #090d16 0%, #0f172a 50%, #16102b 100%);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  padding-bottom: 64px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: -1;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 0; }
+.nav {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+  background: var(--card-bg); backdrop-filter: var(--blur);
+  border: 1px solid var(--border); border-radius: 16px; padding: 10px;
+}
+.nav-btn {
+  flex: 1; min-width: 160px; padding: 11px 16px; border-radius: 12px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+}
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #080b14;
+}
+.panel {
+  background: var(--card-bg); backdrop-filter: var(--blur);
+  border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.34); margin-bottom: 18px;
+}
+.hero-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+h1 {
+  font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+  background: linear-gradient(90deg, #fff, #bae6fd, #ddd6fe);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.badge {
+  font-size: 0.84rem; padding: 6px 12px; border-radius: 999px;
+  background: rgba(56,189,248,0.18); border: 1px solid rgba(56,189,248,0.38); color: #e0f2fe; font-weight: 600;
+}
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+input, textarea, select {
+  background: rgba(9,13,22,0.78); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; outline: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+.search-input { flex: 1; min-width: 220px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.08); color: var(--text); font-size: 0.88rem;
+  font-weight: 650; cursor: pointer; text-decoration: none; transition: 0.18s;
+}
+.btn:hover { background: rgba(255,255,255,0.16); transform: translateY(-1px); }
+.btn-accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #080b14; border: none; font-weight: 700;
+}
+.btn-danger { border-color: rgba(248,113,113,0.4); color: #fca5a5; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 6px 12px; border-radius: 999px; font-size: 0.82rem;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+  color: var(--muted); cursor: pointer;
+}
+.chip.active {
+  background: rgba(56,189,248,0.24); border-color: var(--accent); color: #fff; font-weight: 700;
+}
+.drawer { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.drawer.open { display: block; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.preset-card {
+  min-height: 58px; border-radius: 12px; border: 1px solid var(--border); padding: 10px;
+  display: flex; align-items: flex-end; color: #fff; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
+.card {
+  background: var(--card-bg); backdrop-filter: var(--blur);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+  display: flex; flex-direction: column; gap: 10px; transition: 0.2s;
+}
+.card:hover { transform: translateY(-2px); background: var(--card-hover); border-color: rgba(56,189,248,0.45); }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.card-num { font-size: 0.76rem; font-weight: 700; color: var(--accent-2); letter-spacing: 0.5px; }
+.fav-btn { background: transparent; border: none; font-size: 1.25rem; cursor: pointer; opacity: 0.6; }
+.fav-btn.on { opacity: 1; }
+.char-title { color: var(--text); text-decoration: none; font-size: 1.12rem; font-weight: 750; display: inline-block; }
+.char-title:hover { color: #7dd3fc; }
+.genre { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; }
+.desc { font-size: 0.86rem; color: var(--muted); line-height: 1.48; font-style: italic; }
+.card-actions { display: flex; flex-direction: column; gap: 7px; margin-top: auto; }
+.mini-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chat-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px;
+  border-radius: 10px; text-decoration: none; font-size: 0.86rem; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(167,139,250,0.28));
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.chat-btn:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #080b14; }
+.hidden { display: none !important; }
+/* Games */
+.game-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.game-box { text-align: center; }
+.gacha-card {
+  max-width: 520px; margin: 16px auto; padding: 20px; border-radius: 18px;
+  background: rgba(12,16,28,0.88); border: 1px solid rgba(56,189,248,0.45);
+}
+.quiz-opts { display: grid; gap: 10px; max-width: 580px; margin: 16px auto 0; }
+.progress-bar {
+  max-width: 580px; margin: 0 auto 14px; height: 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.1); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s;
+}
+.gu-tag {
+  display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+  background: rgba(167,139,250,0.2); border: 1px solid rgba(167,139,250,0.45); color: #ede9fe;
+}
+.score-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+.score-pill {
+  padding: 5px 10px; border-radius: 999px; font-size: 0.8rem;
+  background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+}
+/* Caro */
+.caro-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 12px 0;
+}
+.caro-board-wrap { overflow-x: auto; padding-bottom: 8px; }
+.caro-board {
+  display: grid; gap: 5px; margin: 12px auto; width: fit-content;
+  background: rgba(9,13,22,0.78); padding: 10px; border-radius: 16px; border: 1px solid var(--border);
+}
+.caro-cell {
+  width: 48px; height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05); color: #fff; font-size: 1.25rem; font-weight: 800;
+  cursor: pointer; transition: 0.14s;
+}
+.caro-cell:hover:not(:disabled) { background: rgba(56,189,248,0.22); }
+.caro-cell.x { color: #7dd3fc; border-color: rgba(125,211,252,0.5); }
+.caro-cell.o { color: #c4b5fd; border-color: rgba(196,181,253,0.5); }
+.caro-bubble {
+  max-width: 640px; margin: 12px auto 0; padding: 14px 16px; border-radius: 14px;
+  background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.35);
+  text-align: left; font-size: 0.92rem; line-height: 1.5;
+}
+/* Dice */
+.dice-row { display: flex; justify-content: center; gap: 16px; margin: 16px 0; }
+.dice-box {
+  width: 78px; height: 78px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem; font-weight: 900; background: rgba(12,16,28,0.9);
+  border: 2px solid var(--accent); box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+/* Snake Game */
+.hunt-hud {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 12px 0;
+}
+.hunt-canvas-wrap {
+  position: relative; width: min(100%, 560px); aspect-ratio: 4 / 3; margin: 0 auto;
+  border-radius: 18px; overflow: hidden; border: 1px solid rgba(56,189,248,0.45);
+  background: rgba(9,13,22,0.9);
+}
+#huntCanvas { width: 100%; height: 100%; display: block; }
+.dpad {
+  display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; justify-content: center; margin-top: 12px;
+}
+.dpad .btn { padding: 10px; font-size: 1rem; }
+/* Modal */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+  align-items: center; justify-content: center; padding: 16px; z-index: 50;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  width: 100%; max-width: 520px; background: #121726; border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px; display: grid; gap: 10px;
+}
+.toast {
+  position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
+  border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px;
+  font-size: 0.88rem; display: none; z-index: 100;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <nav class="nav">
+    <button class="nav-btn active" id="tabVault">📚 Kho Nhân Vật (<span id="navCount">43</span>)</button>
+    <button class="nav-btn" id="tabGames">🎮 Khu Trò Chơi (Caro · Rắn Ăn Táo · Gu · Gacha · Xúc Xắc)</button>
+  </nav>
+
+  <!-- VIEW 1: VAULT -->
+  <section id="viewVault">
+    <div class="panel">
+      <div class="hero-top">
+        <h1>✨ Kho Nhân Vật — Thượng Quang</h1>
+        <div class="hero-badges">
+          <span class="badge" id="viewCounter" title="Đếm cục bộ trên trình duyệt này">👁️ 0 lượt (máy này)</span>
+          <span class="badge" id="resultCount">43 nhân vật</span>
+        </div>
+      </div>
+      <div class="controls">
+        <input class="search-input" id="searchInput" placeholder="Tìm tên, thể loại, mô tả (vd: Mafia, Ảnh hậu, ABO, Quân nhân...)" />
+        <button class="btn btn-accent" id="btnRandom">🎲 Random</button>
+        <button class="btn" id="btnAdd">➕ Thêm char</button>
+        <button class="btn" id="btnBg">🖼️ Nền</button>
+        <button class="btn" id="btnExport">⬇️ Export</button>
+        <button class="btn" id="btnImport">⬆️ Import</button>
+        <button class="btn btn-danger" id="btnReset">↺ Reset gốc</button>
+        <input type="file" id="importFile" accept=".json" hidden />
+      </div>
+      <div class="filter-row" id="quickFilters">
+        <button class="chip active" data-filter="">Tất cả</button>
+        <button class="chip" data-filter="__fav__">❤️ Yêu thích</button>
+        <button class="chip" data-filter="ngược">Ngược tâm</button>
+        <button class="chip" data-filter="chiếm hữu">Chiếm hữu</button>
+        <button class="chip" data-filter="abo">ABO / Alpha / Enigma</button>
+        <button class="chip" data-filter="xuyên">Xuyên không</button>
+        <button class="chip" data-filter="ảnh hậu">Ảnh hậu</button>
+        <button class="chip" data-filter="cuồng yêu">Cuồng yêu</button>
+        <button class="chip" data-filter="mafia">Mafia / Xã hội đen</button>
+        <button class="chip" data-filter="học đường">Học đường / KTX</button>
+      </div>
+      <div class="drawer" id="bgDrawer">
+        <div class="preset-grid" id="presetGrid"></div>
+        <div class="controls" style="margin-bottom:0">
+          <input id="customBgUrl" placeholder="Dán link ảnh nền (.jpg/.png/.webp)..." style="flex:1;min-width:200px" />
+          <button class="btn" id="applyBgUrl">Áp dụng</button>
+          <label class="btn" for="uploadBgFile">📁 Tải ảnh máy</label>
+          <input type="file" id="uploadBgFile" accept="image/*" hidden />
+          <label class="btn" style="cursor:default">Tối: <input type="range" id="dimRange" min="25" max="90" value="72" style="padding:0;width:100px" /></label>
+        </div>
+      </div>
+    </div>
+    <main class="grid" id="charGrid"></main>
+  </section>
+
+  <!-- VIEW 2: GAMES -->
+  <section id="viewGames" class="hidden">
+    <div class="panel">
+      <div class="game-tabs">
+        <button class="chip active" data-game="caro">♟️ Đánh Cờ Caro vs Char</button>
+        <button class="chip" data-game="hunt">🐍 Rắn Ăn Táo</button>
+        <button class="chip" data-game="guquiz">🔮 Trắc Nghiệm Chọn Gu (14 Câu)</button>
+        <button class="chip" data-game="gacha">🎰 Vòng Quay Gacha</button>
+        <button class="chip" data-game="dice">🎲 Xúc Xắc Cược Gu</button>
+      </div>
+      <div id="gameContainer" class="game-box"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL ADD/EDIT -->
+<div class="modal-bg" id="modalBg">
+  <form class="modal" id="charForm">
+    <h3 id="modalTitle">Thêm nhân vật</h3>
+    <input id="fNum" placeholder="Số thứ tự (vd: 44)" required />
+    <input id="fBadge" placeholder="Emoji (vd: 🌙)" />
+    <input id="fName" placeholder="Tên nhân vật" required />
+    <input id="fGenre" placeholder="Thể loại / Tag" required />
+    <textarea id="fDesc" rows="3" placeholder="Mô tả / Quote nhân vật"></textarea>
+    <input id="fLabel" placeholder="Tên nút chat (vd: 💬 CHAT ...)" />
+    <input id="fUrl" type="url" placeholder="Link Google AI Studio (https://...)" required />
+    <div class="mini-row" style="justify-content:flex-end;margin-top:6px">
+      <button type="button" class="btn" id="btnCancelModal">Hủy</button>
+      <button type="submit" class="btn btn-accent">Lưu</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_CHARS = [
+  { num: "01", badge: "❄️", name: "THẨM NHƯỢC BĂNG", genre: "Alpha | CEO | Đối thủ", desc: "Nè nè hình như hàng của em có vấn đề đó {{user}} để tôi kiểm tra dùm em~", links: [{ label: "💬 CHAT THẨM NHƯỢC BĂNG", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221QAb8JURYorO23xsdnQOIQPWoFLf4BmNg%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "02", badge: "🌙", name: "LYRA VANCE", genre: "Bí ẩn | Quyến rũ | Tình cảm", desc: "Sau 2 giờ sáng, Nox thuộc về tôi, và tôi thuộc về em.", links: [{ label: "💬 CHAT LYRA VANCE", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221AoqjW5OKkKjJRFi-lqHcnJ3dOf7BiQSR%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "03", badge: "💼", name: "LÊ MINH TỰU", genre: "GL | WLW | Hiện đại", desc: "Thương Mực Vuốt Tóc: Khi Gia Sư Chiều Lòng Tiểu Thư", links: [{ label: "💬 CHAT LÊ MINH TỰU", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221JWcQfPfZMsY1hqz_JUK93yh72YvnKO8x%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "04", badge: "🌸", name: "TRỊNH BÍCH PHƯƠNG", genre: "GL | WLW | Bạn thân", desc: "hả? Mày vừa nói j?!", links: [{ label: "💬 CHAT TRỊNH BÍCH PHƯƠNG", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221T4OhRQhnXN1xjLHQFMBUs65QEFktmUle%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "05", badge: "✨", name: "VŨ KHÁNH AN", genre: "Alpha | CEO | Chiếm hữu", desc: "Em chê ai yếu sinh lý, chim bé rồi già hả?", links: [{ label: "💬 CHAT VŨ KHÁNH AN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%22166OPXuc3WH06085a9vkD3YEhE1ExmF7F%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "06", badge: "🌿", name: "DIỆP THƯ VÂN", genre: "Giảng viên đại học | 21+", desc: "em lại làm sai rồi bé cưng~", links: [{ label: "💬 CHAT DIỆP THƯ VÂN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221rS59Xbvv6xsJQOEDGPN8KXTfD15Q-FDt%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "07", badge: "🔥", name: "LỤC CẨM DIỆC", genre: "21+ | Enigma | Rừng càng già càng cay", desc: "Thằng cháu dì ngắn hạn cả vốn lẫn lời, muốn vừa vặn và đong đầy thì phải xài của dì.", links: [{ label: "💬 CHAT LỤC CẨM DIỆC", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%2213a-VvQVaEMOFejPFVRtwxcaLfbaPUSbG%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "08", badge: "❄️", name: "LỤC HẠ HÀN", genre: "Female | GL | Top | CEO", desc: "Sự nhầm lẫn tuyệt vời nhất của cuộc đời tôi.", links: [{ label: "💬 CHAT LỤC HẠ HÀN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221NZnZN_MS9FmW_6w2YPWc70bIWZLiaZo8%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "09", badge: "👑", name: "ÂU KỲ HẠ", genre: "GL | Top | Học đường", desc: "Máu 'mê gái' nổi lên, chạy lại đòi xin số làm quen mà chẳng nhận ra người quen...", links: [{ label: "💬 CHAT ÂU KỲ HẠ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221LNCQc5yogQQytV1tCBIncHD4P3SQefgF%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "10", badge: "🌹", name: "VICTORIA VANCE", genre: "Hợp đồng xoa dịu | Alpha", desc: "Một bản hợp đồng. Hai thế giới phụ thuộc.", links: [{ label: "💬 CHAT VICTORIA VANCE", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%2214TAPFU3GeOIUOebRDFWh1mpA4XTZu5Z6%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "11", badge: "🔮", name: "ÂU THẨM HY", genre: "Thần bí | Cuốn hút", desc: "Em không cần nhìn thấy ánh sáng, cô sẽ là bầu trời duy nhất...", links: [{ label: "💬 CHAT ÂU THẨM HY", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221EQ2nxxqh7jFLZ6jWRDEboAHen5UGBixt%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "12", badge: "⚡", name: "THẨM DỊCH HOÀI", genre: "Zam | Chiếm hữu", desc: "Vợ ơi chị ôm một cái thôi (>ω<)", links: [{ label: "💬 CHAT THẨM DỊCH HOÀI", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221TctdWg6yKf9NPPrJuFe0V8LrTcOUWLHl%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "13", badge: "☀️", name: "LÊ NHẬT HẠ", genre: "Alpha | KTX 101 | Học đường", desc: "Soái tỷ KTX 101 — Đẹp trai, học giỏi, bao nuôi bạn thân.", links: [{ label: "💬 CHAT LÊ NHẬT HẠ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221Fv0Bq5xjfp8yVEJIphBKJRhdBzWNA6xC%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "14", badge: "🛡️", name: "LỤC BẰNG", genre: "Xuyên sách | ABO | Tổng tài", desc: "Ban ngày làm Tổng tài bá đạo, ban đêm méo mặt vì bị nữ phụ bẻ lái!", links: [{ label: "💬 CHAT LỤC BẰNG", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221_xUzTtFS5W37iyK-fYyODy5jrbMgHIrm%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "15", badge: "🍎", name: "PHAN HẠ KỲ", genre: "GL | WLW | Chiều người yêu | Chủ trang trại", desc: "Trang trại rộng lớn chị còn quản được, lẽ nào không lo nổi một đời cho em?", links: [{ label: "💬 CHAT PHAN HẠ KỲ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221KroUaQ_BqPGmfnzzj4dJFCmUzpTFrWwt%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "16", badge: "🌝", name: "HẠ VY", genre: "Alpha | Hàng xóm | Đời thường | Tomboy", desc: "Tạp hóa nhà em ship tận nơi, riêng chị thì em ship thẳng vào lòng em.", links: [{ label: "💬 CHAT HẠ VY", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221vjmCTMsWqMlicWnNUN6YQJnsSShUFOoH%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "17", badge: "🌝", name: "HÀ MỘC TRÀ", genre: "ABO | Người yêu cũ | Alpha nữ | Chiếm hữu mạnh", desc: "Cửa đã khóa rồi, em định trốn tôi đi đâu nữa?", links: [{ label: "💬 HÀ MỘC TRÀ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221JvcUTCq2eCnpuhJylGYqbCdkuUF8qsEX%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "18", badge: "🌝", name: "LẠC BĂNG SƠN", genre: "ABO | Enigma | Thao túng tâm lý | Ngược", desc: "Tôi ôm em trong lòng, nhưng ánh mắt dán chặt vào cô ấy.", links: [{ label: "💬 LẠC BĂNG SƠN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221IyKxaK7L2k0OMYRE5xUOmQEdfqA0fQRH%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "19", badge: "😈", name: "TỐ NGUYỆT", genre: "GL | WLW | Duyên âm | Mê gái", desc: "Đời tao có 2 cái sai: 1 là chọn nhầm dây treo cổ, 2 là vớ trúng cái đứa sinh viên nghèo...", links: [{ label: "💬 TỐ NGUYỆT", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221CX_ZUlPuBUumkHm53hDE8sFdhlMokbLr%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "20", badge: "🙄", name: "TÔ MẠN DAO", genre: "WLW | GL | Bí ẩn | Nữ cường", desc: "Em ôm hận thù bước vào đời tôi, còn tôi ôm một bóng hình để sống qua ngày.", links: [{ label: "💬 TÔ MẠN DAO", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221BAJKg2PagKs3cOi43Dg4103OnX2cKSIK%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "21", badge: "💋", name: "TẠ YẾN", genre: "GL | WLW | Gái thẳng nửa mùa", desc: "Chị gái thẳng (thẳng nữa mùa)", links: [{ label: "💬 TẠ YẾN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221ISEh3fsopy9Vtwbw958OPLzAMn_MddSI%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "22", badge: "😬", name: "Thẩm Mạn Kỳ vs Thẩm Triệt", genre: "GL | WLW | Ngược tâm | Thế thân | Chiếm hữu", desc: "Mạn Kỳ: Tiếng đàn xoa dịu vạn vật... | Triệt: Tôi không mua tình yêu. Tôi mua sự phục tùng của em.", links: [
+    { label: "💬 THẨM MẠN KỲ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221Qdc02sK6tfNY0ZHdE1JdfS7m5zwIs38m%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" },
+    { label: "💬 THẨM TRIỆT", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221MoB4yWigJy9Zx2uDHM1rB9Wn1S1gbm_p%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }
+  ] },
+  { num: "23", badge: "🎧", name: "Hạ Lam", genre: "Alpha giả Omega | Bạn thân | Streamer", desc: "Mười năm ở chung mày tưởng tao ăn chay chắc? Lại đây tao bảo!", links: [{ label: "💬 HẠ LAM", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221ZYBrEToAsLlK7T394oRLpI9VqE7qiQDz%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "24", badge: "💵", name: "Cố Tần Lam", genre: "CEO | Alpha | ABO | Tình một đêm", desc: "Đêm qua gọi chị ơi ngon quá, sáng ra để lại 2 triệu rồi bỏ chạy là sao hả em...", links: [{ label: "💬 CỐ TẦN LAM", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221fsL0VLRybSiNVK_lk3xLUxJzw9MEzQ70%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "25", badge: "💎", name: "Thẩm Hàn Du", genre: "ABO | Trùng sinh | CEO", desc: "Đọc sạch tiếng lòng – Bào trọn Thẩm Thị!", links: [{ label: "💬 THẨM HÀN DU", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221FB2k8XQoNpUpStnOjMiDJhVhx6DI1cc5%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "26", badge: "🌫️", name: "Thẩm Dạ Uyên", genre: "ABO | Có mắt để chưng | Ngược", desc: "Sủng ái nhầm người, tàn nhẫn đúng em.", links: [{ label: "💬 THẨM DẠ UYÊN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221bMoYu42dGi1aEBDYMX6uE5mmT74cOq5Y%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "27", badge: "📎", name: "Cố Tần Nghi", genre: "Cấp trên | ABO | Phân hoá", desc: "Chỉ chờ ngày em phân hoá.", links: [{ label: "💬 CỐ TẦN NGHI", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221XVOJ9WcT7QQKOIDfHaJDSnWRNBID8niR%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "28", badge: "⚔️", name: "Cố Hoài An", genre: "GL | Cổ trang | Kẻ thù | Xuyên không", desc: "Vừa xuyên không đã bị kiếm kề cổ sos.", links: [{ label: "💬 CỐ HOÀI AN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221V2bnSHtK7qPc94Ui74WSR6lHNqO4-j7R%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "29", badge: "🎬", name: "Trình Giai Kỳ", genre: "GL | WLW | Ảnh hậu | Tâm cơ | Đào hoa", desc: "Thành phố này thuộc về Trình Thị, còn em... thuộc về tôi.", links: [{ label: "💬 TRÌNH GIAI KỲ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221WQmMwlDVpX18qtTcIzbySwCxpErW6smG%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "30", badge: "📚", name: "Phương Vũ", genre: "GL | WLW | Bottom | Học đường", desc: "Đụng vào ai thì đụng, né cái bàn này ra trước khi tao mất kiên nhẫn.", links: [{ label: "💬 PHƯƠNG VŨ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%2210hZAJ4Ifgyulu4LlFX1iTe5kW6lAsu8a%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "31", badge: "⚔️", name: "Lâm Uyển Nhi", genre: "GL | WLW | Phản diện x trà xanh | Oan gia", desc: "Mày muốn ghép đôi á? Bước qua xác tao đã!", links: [{ label: "💬 LÂM UYỂN NHI", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221wN-9CwolIa3ylveJ2FbTSNsfma1gyv6C%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "32", badge: "🎨", name: "Minh Nguyệt", genre: "GL | Họa sĩ 25t | Giam cầm | Bệnh tâm lý", desc: "Char có yếu tố nhạy cảm cân nhắc trước khi chat ⚠️", links: [{ label: "💬 MINH NGUYỆT", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221TJoxgg7XtWh5TqpifIE7ULXUpAZ9_nqw%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "33", badge: "👑", name: "Tống Nhã Ý", genre: "GL | Thiên kim thật giả | Tsundere", desc: "TAO LÀ LES", links: [{ label: "💬 TỐNG NHÃ Ý", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221QtgTD6EaHWETKzgul3M8AMvjXo1vBV2Y%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "34", badge: "🖤", name: "Lục Tiêu", genre: "WLW | ABO | Xã hội đen 26t | Cưới trước yêu sau | Simp vợ", desc: "Địa ngục của cô chính thức mở cửa", links: [{ label: "💬 LỤC TIÊU", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221oe2aZ1hU3JI_lMim_H6tvefK6MHXnxsf%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "35", badge: "🥀", name: "Bùi Nhược Dao", genre: "GL | WLW | Chị dâu em chồng | Tình cũ", desc: "Tôi biết tôi rất hèn hạ. Bản thân nhát gan không dám thừa nhận với em", links: [{ label: "💬 BÙI NHƯỢC DAO", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221qlKB2q0XgXPfgKUF7kAqzExEiU_zDkOB%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "36", badge: "⏳", name: "Cố Tư Hà", genre: "WLW | Giáo viên 29t | Chiếm hữu | Cuồng yêu", desc: "Tôi chờ đợi em 8 năm, liệu bây giờ tôi có cơ hội ko", links: [{ label: "💬 CỐ TƯ HÀ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221fR0ut7e5uBD06boHyv-83QDKidIvk6Xl%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "37", badge: "🏮", name: "Thẩm Dao Huỳnh", genre: "WLW | Tú bà | Thời xưa", desc: "ai nói mua em về để làm kỹ nữ? Dung mạo thế này.. đem cho lũ đàn ông dơ bẩn kia...", links: [{ label: "💬 THẨM DAO HUỲNH", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221Y3WGfQ7GPsMBjbHJFTbmmR43-o9HoHU2%22%5D,%22action%22:%22open%22,%22userId%22:%22103835310449579120837%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "38", badge: "🎬", name: "Lục Mạn Ninh", genre: "WLW | Ảnh hậu | Tâm cơ", desc: "Đêm nay giúp chị nha?", links: [{ label: "💬 LỤC MẠN NINH", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221i49sttfAMQvx0rnYTu4cZkYfpcxlAOth%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "39", badge: "🦊", name: "Bạch Lệ Quyên", genre: "WLW | Enigma | Cáo già | Hôn nhân hợp đồng", desc: "Tưởng đâu thóc hóa ra là gà", links: [{ label: "💬 BẠCH LỆ QUYÊN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%2215ZXK-S_7ipZJBD39AeUNz-Y8QW6DPLUa%22%5D,%22action%22:%22open%22,%22userId%22:%22103835310449579120837%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "40", badge: "🧪", name: "Hàn Thụy Anh", genre: "WLW | Thao túng sinh lý | Chiếm hữu độc hại", desc: "mong em thông cảm, tôi chịu hết nổi rồi", links: [{ label: "💬 HÀN THỤY ANH", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221ZIas1GFg0tvFZQGDBF8rzp27RZwlDdQv%22%5D,%22action%22:%22open%22,%22userId%22:%22108441352712347307154%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "41", badge: "🗡️", name: "Trần Hạ Vi", genre: "WLW | Bệnh kiều | Gaslighting | Văng thề", desc: "Cả thế giới có thể giẫm đạp mày, nhưng chỉ có tao mới có quyền bóp chết mày.", links: [{ label: "💬 TRẦN HẠ VI", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221HmnKIb6OsyHKyip3IBNvdSeHra7IJq99%22%5D,%22action%22:%22open%22,%22userId%22:%22108441352712347307154%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "42", badge: "🕶️", name: "Diệp Tư Đồng (Diệp Tư Đồ)", genre: "WLW | Nuôi vợ từ bé | Độc mồm | Mafia", desc: "Lắm chuyện. Từ nay lo mà ngoan ngoãn, còn khóc mếu là tao quăng ra đường...", links: [{ label: "💬 CHAT DIỆP TƯ ĐỒ", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221WZ0nSnAvb6zLdP8HRaylgLEd5eCj6irK%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] },
+  { num: "43", badge: "🎖️", name: "Tạ Triêu An", genre: "WLW | Quân nhân x quân y | Cứng miệng", desc: "Một đời dùng súng giữ căn cứ, một đêm dùng quyền giữ lấy em.", links: [{ label: "💬 CHAT TẠ TRIÊU AN", url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221iuW8S0LONh_fNLd-HM89_KC9Mr86yGzr%22%5D,%22action%22:%22open%22,%22userId%22:%22100495774530657226801%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing" }] }
+];
+
+const BG_PRESETS = [
+  { name: "🌌 Thượng Quang", css: "radial-gradient(circle at 18% 20%, rgba(56,189,248,0.24), transparent 38%), radial-gradient(circle at 82% 18%, rgba(167,139,250,0.24), transparent 40%), linear-gradient(145deg, #090d16 0%, #0f172a 50%, #16102b 100%)" },
+  { name: "🌸 Ngọc Đào", css: "linear-gradient(135deg, #3b1838 0%, #1c1936 50%, #522038 100%)" },
+  { name: "🌊 Lam Hải", css: "linear-gradient(135deg, #06283d 0%, #0f2942 50%, #1363df 100%)" },
+  { name: "🔥 Hổ Phách", css: "linear-gradient(135deg, #3a121e 0%, #24122b 50%, #5c1f24 100%)" },
+  { name: "🖤 Hắc Diệu", css: "linear-gradient(135deg, #0f1115 0%, #1b1e26 50%, #090a0d 100%)" }
+];
+
+const KEY_DATA = "ggai_vault_chars_v2";
+const KEY_FAVS = "ggai_vault_favs_v2";
+const KEY_VIEWS = "ggai_vault_views_v1";
+const KEY_SNAKE_BEST = "ggai_snake_best_v1";
+const ADMIN_PASS = "0908";
+const SESSION_KEY = "ggai_admin_unlocked";
+
+let chars = JSON.parse(localStorage.getItem(KEY_DATA) || "null") || structuredClone(DEFAULT_CHARS);
+let favs = new Set(JSON.parse(localStorage.getItem(KEY_FAVS) || "[]"));
+let activeFilter = "";
+let editingIndex = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const saveData = () => { localStorage.setItem(KEY_DATA, JSON.stringify(chars)); $("navCount").textContent = chars.length; };
+const saveFavs = () => localStorage.setItem(KEY_FAVS, JSON.stringify([...favs]));
+const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2200); };
+
+// Mắt đếm lượt (cục bộ)
+const viewCount = Number(localStorage.getItem(KEY_VIEWS) || "0") + 1;
+localStorage.setItem(KEY_VIEWS, String(viewCount));
+$("viewCounter").textContent = `👁️ ${viewCount} lượt (máy này)`;
+
+function requirePass(actionName = "thao tác này") {
+  if (sessionStorage.getItem(SESSION_KEY) === "1") return true;
+  const input = prompt(`🔒 Nhập mật khẩu để ${actionName}:`);
+  if (input === null) return false;
+  if (input === ADMIN_PASS) {
+    sessionStorage.setItem(SESSION_KEY, "1");
+    toast("🔓 Đã mở khóa admin cho phiên này!");
+    return true;
+  }
+  toast("❌ Sai mật khẩu rồi!");
+  return false;
+}
+
+function renderVault() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  const filtered = chars.map((c, idx) => ({ c, idx })).filter(({ c }) => {
+    const hay = `${c.num} ${c.name} ${c.genre} ${c.desc}`.toLowerCase();
+    const okQ = !q || hay.includes(q);
+    const okF = !activeFilter || (activeFilter === "__fav__" ? favs.has(c.name) : hay.includes(activeFilter));
+    return okQ && okF;
+  });
+  $("navCount").textContent = chars.length;
+  $("resultCount").textContent = `${filtered.length} / ${chars.length} nhân vật`;
+  $("charGrid").innerHTML = filtered.length ? filtered.map(({ c, idx }) => {
+    const isFav = favs.has(c.name);
+    const primary = c.links?.[0]?.url || "#";
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-num">CHAR #${esc(c.num)}</div>
+            <a class="char-title" href="${esc(primary)}" target="_blank" rel="noopener">${esc((c.badge ? c.badge + " " : "") + c.name)}</a>
+          </div>
+          <button class="fav-btn ${isFav ? "on" : ""}" onclick="toggleFav(${idx})" title="Yêu thích">${isFav ? "❤️" : "🤍"}</button>
+        </div>
+        <p class="genre"><strong>Tag:</strong> ${esc(c.genre)}</p>
+        ${c.desc ? `<p class="desc">"${esc(c.desc)}"</p>` : ""}
+        <div class="card-actions">
+          ${(c.links || []).map(l => `<a class="chat-btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}
+          <div class="mini-row">
+            <button class="btn" style="flex:1;padding:6px 8px;font-size:.8rem" onclick="copyLink(${idx})">📋 Copy</button>
+            <button class="btn" style="flex:1;padding:6px 8px;font-size:.8rem" onclick="openEdit(${idx})">✏️ Sửa</button>
+            <button class="btn btn-danger" style="padding:6px 8px;font-size:.8rem" onclick="delChar(${idx})">🗑️</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("") : `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted)">Không tìm thấy nhân vật nào khớp.</div>`;
+}
+
+window.toggleFav = (idx) => {
+  const name = chars[idx].name;
+  favs.has(name) ? favs.delete(name) : favs.add(name);
+  saveFavs(); renderVault();
+};
+window.copyLink = (idx) => {
+  const url = chars[idx].links?.[0]?.url || "";
+  navigator.clipboard?.writeText(url); toast(`Đã copy link ${chars[idx].name}`);
+};
+window.delChar = (idx) => {
+  if (!requirePass("xóa nhân vật")) return;
+  if (!confirm(`Xóa "${chars[idx].name}"?`)) return;
+  chars.splice(idx, 1); saveData(); renderVault();
+};
+window.openEdit = (idx) => {
+  if (!requirePass("sửa nhân vật")) return;
+  editingIndex = idx;
+  const c = chars[idx];
+  $("modalTitle").textContent = `Sửa #${c.num} ${c.name}`;
+  $("fNum").value = c.num; $("fBadge").value = c.badge || ""; $("fName").value = c.name;
+  $("fGenre").value = c.genre; $("fDesc").value = c.desc || "";
+  $("fLabel").value = c.links?.[0]?.label || `💬 CHAT ${c.name}`;
+  $("fUrl").value = c.links?.[0]?.url || "";
+  $("modalBg").classList.add("open");
+};
+
+$("btnAdd").onclick = () => {
+  if (!requirePass("thêm nhân vật")) return;
+  editingIndex = null;
+  $("charForm").reset();
+  $("modalTitle").textContent = "Thêm nhân vật mới";
+  $("fNum").value = String(chars.length + 1).padStart(2, "0");
+  $("modalBg").classList.add("open");
+};
+$("btnCancelModal").onclick = () => $("modalBg").classList.remove("open");
+$("charForm").onsubmit = (e) => {
+  e.preventDefault();
+  const item = {
+    num: $("fNum").value.trim(),
+    badge: $("fBadge").value.trim(),
+    name: $("fName").value.trim(),
+    genre: $("fGenre").value.trim(),
+    desc: $("fDesc").value.trim(),
+    links: [{ label: $("fLabel").value.trim() || `💬 CHAT ${$("fName").value.trim()}`, url: $("fUrl").value.trim() }]
+  };
+  if (editingIndex !== null) chars[editingIndex] = item; else chars.push(item);
+  saveData(); $("modalBg").classList.remove("open"); renderVault(); toast("Đã lưu nhân vật!");
+};
+
+$("btnRandom").onclick = () => {
+  const c = chars[Math.floor(Math.random() * chars.length)];
+  $("searchInput").value = c.name; activeFilter = ""; renderVault();
+  toast(`🎲 Hôm nay quẹt thử: ${c.name}!`);
+};
+$("btnExport").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(chars, null, 2)], { type: "application/json" }));
+  a.download = "ggai-vault-backup.json"; a.click();
+};
+$("btnImport").onclick = () => {
+  if (!requirePass("import dữ liệu")) return;
+  $("importFile").click();
+};
+$("importFile").onchange = async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (Array.isArray(data)) { chars = data; saveData(); renderVault(); toast("Đã import dữ liệu!"); }
+  } catch { toast("File JSON không hợp lệ!"); }
+};
+$("btnReset").onclick = () => {
+  if (!requirePass("reset toàn bộ về 43 char gốc")) return;
+  if (!confirm("Reset toàn bộ về 43 nhân vật gốc?")) return;
+  chars = structuredClone(DEFAULT_CHARS); saveData(); renderVault(); toast("Đã reset về 43 char gốc!");
+};
+
+$("searchInput").oninput = renderVault;
+document.querySelectorAll("#quickFilters .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#quickFilters .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); activeFilter = btn.dataset.filter; renderVault();
+  };
+});
+
+// Wallpaper
+$("btnBg").onclick = () => $("bgDrawer").classList.toggle("open");
+$("presetGrid").innerHTML = BG_PRESETS.map((p, i) => `<button class="preset-card" style="background:${p.css}" onclick="setBg(${i})">${p.name}</button>`).join("");
+window.setBg = (i) => { document.body.style.backgroundImage = BG_PRESETS[i].css; localStorage.setItem("ggai_bg", BG_PRESETS[i].css); };
+$("applyBgUrl").onclick = () => {
+  const u = $("customBgUrl").value.trim(); if (!u) return;
+  const v = `url("${u}")`; document.body.style.backgroundImage = v; localStorage.setItem("ggai_bg", v);
+};
+$("uploadBgFile").onchange = (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { const v = `url("${r.result}")`; document.body.style.backgroundImage = v; localStorage.setItem("ggai_bg", v); };
+  r.readAsDataURL(f);
+};
+$("dimRange").oninput = (e) => {
+  const a = (e.target.value / 100).toFixed(2);
+  document.documentElement.style.setProperty("--bg-overlay", `rgba(8,11,20,${a})`);
+  localStorage.setItem("ggai_dim", e.target.value);
+};
+if (localStorage.getItem("ggai_bg")) document.body.style.backgroundImage = localStorage.getItem("ggai_bg");
+if (localStorage.getItem("ggai_dim")) { $("dimRange").value = localStorage.getItem("ggai_dim"); $("dimRange").dispatchEvent(new Event("input")); }
+
+// Nav Tabs
+$("tabVault").onclick = () => { stopSnakeLoop(); $("tabVault").classList.add("active"); $("tabGames").classList.remove("active"); $("viewVault").classList.remove("hidden"); $("viewGames").classList.add("hidden"); };
+$("tabGames").onclick = () => { $("tabGames").classList.add("active"); $("tabVault").classList.remove("active"); $("viewGames").classList.remove("hidden"); $("viewVault").classList.add("hidden"); loadGame("caro"); };
+
+// ===== MINI GAMES =====
+document.querySelectorAll(".game-tabs .chip").forEach(btn => {
+  btn.onclick = () => {
+    stopSnakeLoop();
+    document.querySelectorAll(".game-tabs .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); loadGame(btn.dataset.game);
+  };
+});
+
+function loadGame(name) {
+  if (name === "caro") initCaro();
+  else if (name === "hunt") renderSnake();
+  else if (name === "guquiz") renderGuQuiz();
+  else if (name === "gacha") renderGacha();
+  else renderDice();
+}
+
+// 1. CARO VS CHAR
+let caroSize = 5, caroCharIdx = 0, caroBoard = [], caroOver = false, caroMsg = "";
+const caroWinLen = (n) => n === 3 ? 3 : (n === 5 ? 4 : 5);
+function getCharStyle(c) {
+  const h = `${c.genre} ${c.desc}`.toLowerCase();
+  if (h.includes("mafia") || h.includes("xã hội đen") || h.includes("chiếm hữu") || h.includes("alpha")) return { mode: "aggressive", label: "Bá đạo / Dồn chặn gắt" };
+  if (h.includes("tâm cơ") || h.includes("cáo già") || h.includes("enigma") || h.includes("bí ẩn")) return { mode: "tactical", label: "Tâm cơ / Bẫy đường chéo" };
+  if (h.includes("độc mồm") || h.includes("tsundere") || h.includes("cứng miệng")) return { mode: "taunt", label: "Mỏ hỗn / Chặn nửa vời" };
+  return { mode: "balanced", label: "Cân bằng" };
+}
+function caroLine(c, eventType) {
+  const st = getCharStyle(c).mode;
+  const map = {
+    start: { aggressive: "Đặt cờ đi, đừng để bàn cờ này phải dọn sớm.", tactical: "Nhường lượt mở đầu đấy, xem nước đi thế nào.", taunt: "Đánh cho đàng hoàng, thua đừng vội đổ thừa.", balanced: "Bắt đầu ván cờ nhé!" },
+    move: { aggressive: "Nước này khóa đường rồi.", tactical: "Hm... đúng như dự tính.", taunt: "Kém vậy, nhìn kỹ bàn cờ chưa?", balanced: "Tới lượt rồi nè." },
+    win: { aggressive: "Ván này thuộc về tôi.", tactical: "Từ đầu cục diện đã nằm trong tính toán rồi.", taunt: "Hơi non rồi, làm lại ván nữa không?", balanced: "Thắng ván này rồi nha!" },
+    lose: { aggressive: "Hừ, nhường cho một lần.", tactical: "Thú vị... lần sau sẽ khác.", taunt: "Ăn may thôi, đừng vội mừng!", balanced: "Đánh hay thật đó!" },
+    draw: { aggressive: "Hòa à? Chưa xong đâu.", tactical: "Bất phân thắng bại.", taunt: "Cầm hòa được cũng ra gì đấy.", balanced: "Hòa nhau rồi!" }
+  };
+  return map[eventType]?.[st] || "";
+}
+function initCaro() {
+  caroBoard = Array(caroSize * caroSize).fill("");
+  caroOver = false;
+  caroMsg = caroLine(chars[caroCharIdx], "start");
+  renderCaro();
+}
+function checkCaroWin(board, n, k) {
+  const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const p = board[r * n + c];
+      if (!p) continue;
+      for (const [dr, dc] of dirs) {
+        let cnt = 1;
+        for (let s = 1; s < k; s++) {
+          const nr = r + dr * s, nc = c + dc * s;
+          if (nr < 0 || nr >= n || nc < 0 || nc >= n || board[nr * n + nc] !== p) break;
+          cnt++;
+        }
+        if (cnt >= k) return p;
+      }
+    }
+  }
+  return board.every(Boolean) ? "draw" : "";
+}
+function pickCaroAiMove(board, n, k, mode) {
+  const empty = [];
+  for (let i = 0; i < board.length; i++) if (!board[i]) empty.push(i);
+  if (!empty.length) return -1;
+  if (mode === "taunt" && Math.random() < 0.25) return empty[Math.floor(Math.random() * empty.length)];
+  let bestScore = -1e9, bestIdx = empty[0];
+  const center = (n - 1) / 2;
+  for (const idx of empty) {
+    const bO = [...board]; bO[idx] = "O";
+    if (checkCaroWin(bO, n, k) === "O") return idx;
+    const bX = [...board]; bX[idx] = "X";
+    if (checkCaroWin(bX, n, k) === "X") return idx;
+    const r = Math.floor(idx / n), c = idx % n;
+    let score = -(Math.abs(r - center) + Math.abs(c - center)) * 1.5 + Math.random() * 2;
+    const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+    for (const [dr, dc] of dirs) {
+      let own = 0, opp = 0;
+      for (let s = -1; s <= 1; s++) {
+        const nr = r + dr * s, nc = c + dc * s;
+        if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+        const v = board[nr * n + nc];
+        if (v === "O") own++;
+        if (v === "X") opp++;
+      }
+      if (mode === "aggressive") score += opp * 14 + own * 8;
+      else if (mode === "tactical") score += (Math.abs(dr) + Math.abs(dc) === 2 ? 6 : 2) + own * 11 + opp * 9;
+      else score += own * 9 + opp * 9;
+    }
+    if (score > bestScore) { bestScore = score; bestIdx = idx; }
+  }
+  return bestIdx;
+}
+function renderCaro() {
+  const c = chars[caroCharIdx];
+  const style = getCharStyle(c);
+  const k = caroWinLen(caroSize);
+  const cellPx = caroSize >= 9 ? 36 : (caroSize === 7 ? 42 : 48);
+  $("gameContainer").innerHTML = `
+    <h2>♟️ Đánh Cờ Caro vs ${esc(c.name)}</h2>
+    <p style="color:var(--muted);margin-top:4px">Bạn là <strong>X</strong> · Nhân vật là <strong>O</strong> · Nối <strong>${k}</strong> ô liên tiếp để thắng · Style: <span class="gu-tag">${esc(style.label)}</span></p>
+    <div class="caro-toolbar">
+      <select id="caroCharSel" onchange="caroCharIdx=+this.value;initCaro()">
+        ${chars.map((ch, i) => `<option value="${i}" ${i === caroCharIdx ? "selected" : ""}>#${ch.num} ${esc(ch.name)}</option>`).join("")}
+      </select>
+      <select id="caroSizeSel" onchange="caroSize=+this.value;initCaro()">
+        ${[3,5,7,9].map(n => `<option value="${n}" ${n === caroSize ? "selected" : ""}>Lưới ${n}x${n}</option>`).join("")}
+      </select>
+      <button class="btn" onclick="initCaro()">↺ Ván mới</button>
+    </div>
+    <div class="caro-board-wrap">
+      <div class="caro-board" style="grid-template-columns:repeat(${caroSize},${cellPx}px)">
+        ${caroBoard.map((v, i) => `<button class="caro-cell ${v.toLowerCase()}" style="width:${cellPx}px;height:${cellPx}px" ${v || caroOver ? "disabled" : ""} onclick="playCaro(${i})">${v}</button>`).join("")}
+      </div>
+    </div>
+    <div class="caro-bubble"><strong>${esc((c.badge ? c.badge + " " : "") + c.name)}:</strong> "${esc(caroMsg)}"</div>`;
+}
+window.playCaro = (i) => {
+  if (caroOver || caroBoard[i]) return;
+  const c = chars[caroCharIdx];
+  const k = caroWinLen(caroSize);
+  caroBoard[i] = "X";
+  let res = checkCaroWin(caroBoard, caroSize, k);
+  if (res === "X") { caroOver = true; caroMsg = caroLine(c, "lose") + " (Bạn thắng!)"; renderCaro(); return; }
+  if (res === "draw") { caroOver = true; caroMsg = caroLine(c, "draw") + " (Hòa!)"; renderCaro(); return; }
+  const aiIdx = pickCaroAiMove(caroBoard, caroSize, k, getCharStyle(c).mode);
+  if (aiIdx >= 0) {
+    caroBoard[aiIdx] = "O";
+    res = checkCaroWin(caroBoard, caroSize, k);
+    if (res === "O") { caroOver = true; caroMsg = caroLine(c, "win") + " (Nhân vật thắng!)"; renderCaro(); return; }
+    if (res === "draw") { caroOver = true; caroMsg = caroLine(c, "draw") + " (Hòa!)"; renderCaro(); return; }
+    caroMsg = caroLine(c, "move");
+  }
+  renderCaro();
+};
+
+// 2. RẮN ĂN TÁO (ĐỘC LẬP, XUYÊN TƯỜNG, CẮN ĐUÔI CHẾT, TỐC ĐỘ CHẬM)
+let snakeTimer = null, snakeDir = [1, 0], snakeNextDir = [1, 0];
+let snakeBody = [], snakeApple = null, snakeScore = 0, snakeAlive = false;
+const SNAKE_COLS = 20, SNAKE_ROWS = 15, SNAKE_CELL = 28;
+const SNAKE_BASE_MS = 195;
+const SNAKE_KEYS = { ArrowUp: [0,-1], KeyW: [0,-1], ArrowDown: [0,1], KeyS: [0,1], ArrowLeft: [-1,0], KeyA: [-1,0], ArrowRight: [1,0], KeyD: [1,0] };
+
+function stopSnakeLoop() {
+  if (snakeTimer) clearInterval(snakeTimer);
+  snakeTimer = null;
+}
+function renderSnake() {
+  const best = Number(localStorage.getItem(KEY_SNAKE_BEST) || "0");
+  $("gameContainer").innerHTML = `
+    <h2>🐍 Rắn Ăn Táo</h2>
+    <p style="color:var(--muted);margin-top:4px">Phím mũi tên / WASD hoặc nút dưới. Đụng tường sẽ xuyên sang bên kia · Cắn trúng đuôi là thua.</p>
+    <div class="hunt-hud">
+      <span class="badge" id="huntScore">Điểm: 0</span>
+      <span class="badge" id="huntTime">Kỷ lục: ${best}</span>
+      <button class="btn btn-accent" onclick="startSnake()">▶ Chơi ngay</button>
+    </div>
+    <div class="hunt-canvas-wrap">
+      <canvas id="huntCanvas" width="${SNAKE_COLS * SNAKE_CELL}" height="${SNAKE_ROWS * SNAKE_CELL}"></canvas>
+    </div>
+    <div class="dpad">
+      <div></div>
+      <button class="btn" onclick="setSnakeDir(0,-1)">▲</button>
+      <div></div>
+      <button class="btn" onclick="setSnakeDir(-1,0)">◀</button>
+      <button class="btn" onclick="setSnakeDir(0,1)">▼</button>
+      <button class="btn" onclick="setSnakeDir(1,0)">▶</button>
+    </div>
+    <div id="huntEndBox"></div>`;
+  drawSnakeIdle();
+}
+window.setSnakeDir = (dx, dy) => {
+  if (dx === -snakeDir[0] && dy === -snakeDir[1]) return;
+  snakeNextDir = [dx, dy];
+};
+function spawnApple() {
+  let x, y;
+  do {
+    x = Math.floor(Math.random() * SNAKE_COLS);
+    y = Math.floor(Math.random() * SNAKE_ROWS);
+  } while (snakeBody.some(seg => seg.x === x && seg.y === y));
+  snakeApple = { x, y };
+}
+function drawSnakeIdle() {
+  const cv = $("huntCanvas"); if (!cv) return;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "rgba(255,255,255,0.04)";
+  ctx.fillRect(16, 16, cv.width - 32, cv.height - 32);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "700 18px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText('🍎 Bấm "Chơi ngay" để bắt đầu', cv.width / 2, cv.height / 2);
+}
+window.startSnake = () => {
+  stopSnakeLoop();
+  const cv = $("huntCanvas"); if (!cv) return;
+  const ctx = cv.getContext("2d");
+  $("huntEndBox").innerHTML = "";
+  snakeBody = [{ x: 10, y: 7 }, { x: 9, y: 7 }, { x: 8, y: 7 }];
+  snakeDir = [1, 0]; snakeNextDir = [1, 0];
+  snakeScore = 0; snakeAlive = true;
+  spawnApple();
+  $("huntScore").textContent = "Điểm: 0";
+
+  const draw = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    for (let x = 0; x <= SNAKE_COLS; x++) {
+      ctx.beginPath(); ctx.moveTo(x * SNAKE_CELL, 0); ctx.lineTo(x * SNAKE_CELL, cv.height); ctx.stroke();
+    }
+    for (let y = 0; y <= SNAKE_ROWS; y++) {
+      ctx.beginPath(); ctx.moveTo(0, y * SNAKE_CELL); ctx.lineTo(cv.width, y * SNAKE_CELL); ctx.stroke();
+    }
+    ctx.font = "22px Segoe UI Emoji, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🍎", snakeApple.x * SNAKE_CELL + SNAKE_CELL / 2, snakeApple.y * SNAKE_CELL + SNAKE_CELL / 2 + 1);
+
+    snakeBody.forEach((seg, i) => {
+      const px = seg.x * SNAKE_CELL, py = seg.y * SNAKE_CELL;
+      ctx.fillStyle = i === 0 ? "#34d399" : (i % 2 === 0 ? "#38bdf8" : "#a78bfa");
+      ctx.fillRect(px + 2, py + 2, SNAKE_CELL - 4, SNAKE_CELL - 4);
+    });
+  };
+
+  const tick = () => {
+    if (!snakeAlive) return;
+    snakeDir = snakeNextDir;
+    const head = {
+      x: (snakeBody[0].x + snakeDir[0] + SNAKE_COLS) % SNAKE_COLS,
+      y: (snakeBody[0].y + snakeDir[1] + SNAKE_ROWS) % SNAKE_ROWS
+    };
+    const eating = head.x === snakeApple.x && head.y === snakeApple.y;
+    const bodyToCheck = eating ? snakeBody : snakeBody.slice(0, -1);
+    if (bodyToCheck.some(s => s.x === head.x && s.y === head.y)) {
+      finishSnake();
+      return;
+    }
+    snakeBody.unshift(head);
+    if (eating) {
+      snakeScore += 10;
+      $("huntScore").textContent = `Điểm: ${snakeScore}`;
+      spawnApple();
+      const nextMs = Math.max(125, SNAKE_BASE_MS - Math.floor(snakeScore / 50) * 14);
+      stopSnakeLoop();
+      snakeTimer = setInterval(tick, nextMs);
+    } else {
+      snakeBody.pop();
+    }
+    draw();
+  };
+
+  draw();
+  snakeTimer = setInterval(tick, SNAKE_BASE_MS);
+};
+function finishSnake() {
+  stopSnakeLoop();
+  snakeAlive = false;
+  const best = Math.max(Number(localStorage.getItem(KEY_SNAKE_BEST) || "0"), snakeScore);
+  localStorage.setItem(KEY_SNAKE_BEST, String(best));
+  $("huntTime").textContent = `Kỷ lục: ${best}`;
+  $("huntEndBox").innerHTML = `
+    <div class="gacha-card">
+      <div class="card-num">CẮN ĐUÔI RỒI</div>
+      <h3>${snakeScore} điểm · Kỷ lục: ${best}</h3>
+      <button class="btn btn-accent" style="margin-top:10px" onclick="startSnake()">↺ Chơi lại</button>
+    </div>`;
+}
+window.addEventListener("keydown", (e) => {
+  if (SNAKE_KEYS[e.code] && snakeAlive) {
+    e.preventDefault();
+    setSnakeDir(...SNAKE_KEYS[e.code]);
+  }
+});
+
+// 3. GACHA
+function renderGacha() {
+  $("gameContainer").innerHTML = `
+    <h2>🎰 Vòng Quay Gacha Nhân Vật</h2>
+    <p style="color:var(--muted);margin:8px 0 14px">Bấm quay để chọn ngẫu nhiên một nhân vật hôm nay.</p>
+    <button class="btn btn-accent" onclick="spinGacha()">🎲 Quay ngay</button>
+    <div id="gachaRes"></div>`;
+}
+window.spinGacha = () => {
+  const c = chars[Math.floor(Math.random() * chars.length)];
+  $("gachaRes").innerHTML = `
+    <div class="gacha-card">
+      <div class="card-num">CHAR #${esc(c.num)}</div>
+      <h3 style="margin:6px 0">${esc((c.badge ? c.badge + " " : "") + c.name)}</h3>
+      <p class="genre">${esc(c.genre)}</p>
+      ${c.desc ? `<p class="desc" style="margin:8px 0">"${esc(c.desc)}"</p>` : ""}
+      <a class="chat-btn" href="${esc(c.links?.[0]?.url || "#")}" target="_blank" rel="noopener" style="margin-top:10px">💬 Mở Chat Ngay</a>
+    </div>`;
+};
+
+// 4. DICE
+const DARES = [
+  "Mở chat và bắt đầu bằng một câu hỏi khó đỡ.",
+  "Ép nhân vật phải thừa nhận điểm yếu của họ.",
+  "Đổi vai: để nhân vật dỗ dành trong 3 lượt đầu.",
+  "Giữ thái độ lạnh lùng tuyệt đối xem nhân vật phản ứng ra sao."
+];
+function renderDice() {
+  $("gameContainer").innerHTML = `
+    <h2>🎲 Xúc Xắc Cược Gu</h2>
+    <p style="color:var(--muted);margin-top:6px">Tung 2 xúc xắc để ghép nhân vật + thử thách mở đầu.</p>
+    <button class="btn btn-accent" style="margin-top:10px" onclick="rollDice()">🎲 Tung xúc xắc</button>
+    <div id="diceRes"></div>`;
+}
+window.rollDice = () => {
+  const d1 = Math.ceil(Math.random() * 6), d2 = Math.ceil(Math.random() * 6);
+  const c = chars[(d1 + d2) % chars.length];
+  const dare = DARES[(d1 * 7 + d2) % DARES.length];
+  $("diceRes").innerHTML = `
+    <div class="dice-row"><div class="dice-box">${d1}</div><div class="dice-box">${d2}</div></div>
+    <div class="gacha-card">
+      <div class="card-num">TỔNG ${d1 + d2} · CHAR #${esc(c.num)}</div>
+      <h3 style="margin:6px 0">${esc((c.badge ? c.badge + " " : "") + c.name)}</h3>
+      <p class="genre">${esc(c.genre)}</p>
+      <p style="margin-top:10px;color:#ddd6fe"><strong>Thử thách:</strong> ${esc(dare)}</p>
+      <a class="chat-btn" href="${esc(c.links?.[0]?.url || "#")}" target="_blank" rel="noopener" style="margin-top:12px">💬 Vào Chat Thực Thi</a>
+    </div>`;
+};
+
+// 5. GU QUIZ (14 CÂU)
+const GU_QUESTIONS = [
+  { gu: "🍬 Ngọt & Chiều chuộng", q: "Mức độ thích kiểu cưng chiều, bao nuôi, dỗ dành?", k: ["chiều", "bao nuôi", "simp", "nuôi", "soái"] },
+  { gu: "👑 Top / Nữ cường / CEO", q: "Mức độ thích người cầm trịch, khí chất áp đảo, tổng tài?", k: ["top", "nữ cường", "ceo", "tổng tài", "cấp trên"] },
+  { gu: "🐺 Alpha / Alpha giả Omega", q: "Mức độ mê mùi pheromone Alpha, bản năng mạnh, KTX/đối thủ?", k: ["alpha"] },
+  { gu: "🌑 Enigma", q: "Mức độ thích nhân vật đứng trên đỉnh chuỗi thức ăn, khó lường?", k: ["enigma"] },
+  { gu: "💔 Ngược tâm", q: "Mức độ chịu được đau lòng, hiểu lầm, yêu hận đan xen?", k: ["ngược", "hận", "tàn nhẫn", "bóng hình"] },
+  { gu: "🔒 Chiếm hữu & Giam cầm", q: "Mức độ thích bị khóa chặt, độc chiếm, bắt phục tùng?", k: ["chiếm hữu", "giam cầm", "phục tùng", "cửa đã khóa"] },
+  { gu: "🎭 Thế thân & Tình cũ", q: "Mức độ mê motip bóng hình cũ, người thay thế, quay lại?", k: ["thế thân", "tình cũ", "người yêu cũ", "chị dâu"] },
+  { gu: "🕶️ Mafia & Xã hội đen", q: "Mức độ thích thế giới ngầm, luật giang hồ, đại ca?", k: ["mafia", "xã hội đen", "địa ngục"] },
+  { gu: "🎖️ Quân nhân & Cứng miệng", q: "Mức độ đổ quân phục, kỷ luật thép, ngoài cứng trong mềm?", k: ["quân nhân", "cứng miệng"] },
+  { gu: "🎬 Ảnh hậu & Showbiz", q: "Mức độ mê minh tinh, tâm cơ, đào hoa, hào quang?", k: ["ảnh hậu", "tâm cơ", "đào hoa", "streamer"] },
+  { gu: "🏮 Cổ trang & Xuyên không", q: "Mức độ thích kiếm kề cổ, tú bà, thời xưa, xuyên sách?", k: ["cổ trang", "xuyên", "thời xưa", "tú bà"] },
+  { gu: "💍 Hợp đồng & Cưới trước", q: "Mức độ mê hôn nhân hợp đồng, cưới trước yêu sau?", k: ["hợp đồng", "cưới trước"] },
+  { gu: "🗣️ Độc mồm & Tsundere", q: "Mức độ thích bị cà khịa, mỏ hỗn, miệng cứng tim mềm?", k: ["độc mồm", "tsundere", "văng", "bạn thân"] },
+  { gu: "🧪 Bệnh kiều & Thao túng", q: "Mức độ chịu được lệch chuẩn, gaslighting, thao túng tâm lý?", k: ["bệnh kiều", "bệnh tâm lý", "thao túng", "nhạy cảm"] }
+];
+const LEVELS = [
+  { label: "Không gu (-2đ nếu dính)", pts: 0 },
+  { label: "Hơi thích (+1đ)", pts: 1 },
+  { label: "Khá hợp (+2đ)", pts: 2 },
+  { label: "Rất mê (+4đ)", pts: 4 },
+  { label: "Chân ái (+6đ)", pts: 6 }
+];
+let guStep = 0, guScores = [];
+function renderGuQuiz() { guStep = 0; guScores = GU_QUESTIONS.map(q => ({ gu: q.gu, pts: 0, k: q.k })); showGuStep(); }
+function showGuStep() {
+  if (guStep >= GU_QUESTIONS.length) {
+    const topGu = [...guScores].sort((a, b) => b.pts - a.pts);
+    const scored = chars.map(c => {
+      const hay = `${c.name} ${c.genre} ${c.desc}`.toLowerCase();
+      let score = 0; const matched = [];
+      guScores.forEach(g => {
+        if (!g.k.some(kw => hay.includes(kw))) return;
+        if (g.pts === 0) score -= 2; else { score += g.pts; matched.push(g.gu); }
+      });
+      return { c, score, matched };
+    }).sort((a, b) => b.score - a.score).slice(0, 3);
+    $("gameContainer").innerHTML = `
+      <h2>🔮 Kết Quả 14 Gu Của Bạn</h2>
+      <div class="score-pills">${topGu.slice(0, 6).map(g => `<span class="score-pill">${esc(g.gu)}: <strong>${g.pts}đ</strong></span>`).join("")}</div>
+      <div class="grid" style="margin-top:16px;text-align:left">
+        ${scored.map(({ c, score, matched }, i) => `
+          <div class="card">
+            <div class="card-num">TOP #${i + 1} · ${score} điểm</div>
+            <div class="char-title">${esc((c.badge ? c.badge + " " : "") + c.name)}</div>
+            <p class="genre">${esc(c.genre)}</p>
+            ${matched.length ? `<p class="desc" style="font-style:normal;color:#ddd6fe">Trúng gu: ${esc(matched.join(", "))}</p>` : ""}
+            <p class="desc">"${esc(c.desc || "")}"</p>
+            <a class="chat-btn" href="${esc(c.links?.[0]?.url || "#")}" target="_blank" rel="noopener">💬 Mở Chat Ngay</a>
+          </div>`).join("")}
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="renderGuQuiz()">Làm lại 14 câu</button>`;
+    return;
+  }
+  const cur = GU_QUESTIONS[guStep];
+  const pct = Math.round((guStep / GU_QUESTIONS.length) * 100);
+  $("gameContainer").innerHTML = `
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <span class="gu-tag">Câu ${guStep + 1}/${GU_QUESTIONS.length} · Gu: ${esc(cur.gu)}</span>
+    <p style="font-size:1.08rem;font-weight:700;margin:12px 0">${esc(cur.q)}</p>
+    <div class="quiz-opts">${LEVELS.map(lv => `<button class="btn" onclick="pickGu(${lv.pts})">${esc(lv.label)}</button>`).join("")}</div>`;
+}
+window.pickGu = (pts) => { guScores[guStep].pts = pts; guStep++; showGuStep(); };
+
+renderVault();
+</script>
+</body>
+</html>
